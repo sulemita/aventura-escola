@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Aventura na Escola</title>
+
+  <style>
+    body {
+      font-family: Arial;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .container {
+      background: white;
+      padding: 20px;
+      border-radius: 15px;
+      width: 350px;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+
+    .passo { display: none; }
+    .ativo { display: block; }
+
+    img {
+      width: 100%;
+      border-radius: 10px;
+      margin: 10px 0;
+    }
+
+    button {
+      padding: 12px;
+      margin: 8px;
+      border: none;
+      border-radius: 10px;
+      background: #667eea;
+      color: white;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .btn-voltar { background: #999; }
+
+    .ranking {
+      font-size: 20px;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h2>🏫 Aventura na Escola</h2>
+
+  <!-- SONS -->
+  <audio id="clickSound" src="https://www.soundjay.com/buttons/sounds/button-16.mp3"></audio>
+  <audio id="winSound" src="https://www.soundjay.com/misc/sounds/small-crowd-applause.mp3"></audio>
+
+  <!-- PASSO 1 -->
+  <div id="passo-1" class="passo ativo">
+    <p>Você chegou atrasado!</p>
+    <img src="https://images.unsplash.com/photo-1588072432836-e10032774350">
+    <button class="btn-avancar" data-proximo="2">Entrar correndo</button>
+    <button class="btn-avancar" data-proximo="3">Ir à diretoria</button>
+  </div>
+
+  <!-- PASSO 2 -->
+  <div id="passo-2" class="passo">
+    <p>O professor te viu 👀</p>
+    <img src="https://images.unsplash.com/photo-1577896851231-70ef18881754">
+    <button class="btn-avancar" data-proximo="4">Sentar rápido</button>
+    <button class="btn-avancar" data-proximo="5">Inventar desculpa</button>
+    <button class="btn-voltar" data-voltar="1">⬅ Voltar</button>
+  </div>
+
+  <!-- PASSO 3 -->
+  <div id="passo-3" class="passo">
+    <p>A diretora te chamou 😬</p>
+    <img src="https://images.unsplash.com/photo-1607746882042-944635dfe10e">
+    <button class="btn-avancar final" data-proximo="6" data-pontos="100">Falar a verdade</button>
+    <button class="btn-voltar" data-voltar="1">⬅ Voltar</button>
+  </div>
+
+  <!-- FINAL BOM -->
+  <div id="passo-6" class="passo">
+    <p>Final feliz 🎉</p>
+    <img src="https://images.unsplash.com/photo-1509062522246-3755977927d7">
+    <div class="ranking" id="resultado"></div>
+    <button onclick="reiniciar()">Jogar novamente</button>
+  </div>
+
+  <!-- FINAL MÉDIO -->
+  <div id="passo-4" class="passo">
+    <p>Você escapou 😌</p>
+    <img src="https://images.unsplash.com/photo-1523240795612-9a054b0db644">
+    <button class="btn-avancar final" data-proximo="6" data-pontos="70">Continuar</button>
+  </div>
+
+  <!-- FINAL RUIM -->
+  <div id="passo-5" class="passo">
+    <p>Você levou advertência 😭</p>
+    <img src="https://images.unsplash.com/photo-1584697964403-9c0f2a8d60c6">
+    <button class="btn-avancar final" data-proximo="6" data-pontos="30">Continuar</button>
+  </div>
+
+</div>
+
+<script>
+  const clickSound = document.getElementById('clickSound');
+  const winSound = document.getElementById('winSound');
+  let pontos = 0;
+
+  function tocarClick() {
+    clickSound.currentTime = 0;
+    clickSound.play();
+  }
+
+  function mostrarRanking() {
+    let texto = "";
+
+    if (pontos >= 90) {
+      texto = "🏆 Excelente aluno!";
+      winSound.play();
+    } else if (pontos >= 60) {
+      texto = "👍 Foi bem!";
+    } else {
+      texto = "😬 Precisa melhorar!";
+    }
+
+    document.getElementById('resultado').innerText = texto + " (" + pontos + " pts)";
+  }
+
+  function reiniciar() {
+    location.reload();
+  }
+
+  // BOTÕES
+  document.querySelectorAll('button').forEach(botao => {
+    botao.addEventListener('click', function() {
+
+      if (this.classList.contains('btn-voltar')) return;
+
+      tocarClick();
+
+      const atual = this.parentElement;
+      atual.classList.remove('ativo');
+
+      const proximo = this.getAttribute('data-proximo');
+      document.getElementById('passo-' + proximo).classList.add('ativo');
+
+      // SISTEMA DE PONTOS
+      if (this.classList.contains('final')) {
+        pontos = parseInt(this.getAttribute('data-pontos'));
+        setTimeout(mostrarRanking, 300);
+      }
+    });
+  });
+</script>
+
+</body>
+</html>
